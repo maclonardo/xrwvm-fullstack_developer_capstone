@@ -1,6 +1,8 @@
-# Dealerships: Full-Stack Capstone
+# fullstack_developer_capstone
 
-**Project name:** Dealerships (Cars Dealership), a national car retailer's web application.
+**Project name:** fullstack_developer_capstone
+
+Dealerships (Cars Dealership) is a national car retailer's web application.
 
 A full-stack web app where visitors browse dealership branches across the U.S., read customer reviews, and, once registered and logged in, post their own review. Each review is classified as positive, neutral or negative by a sentiment analysis microservice.
 
