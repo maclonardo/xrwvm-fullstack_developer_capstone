@@ -18,10 +18,13 @@ logger = logging.getLogger(__name__)
 # Create a `login_request` view to handle sign in request
 @csrf_exempt
 def login_user(request):
-    # Get username and password from request.POST dictionary
-    data = json.loads(request.body)
-    username = data['userName']
-    password = data['password']
+    # Get username and password from the JSON request body
+    try:
+        data = json.loads(request.body)
+        username = data['userName']
+        password = data['password']
+    except (ValueError, KeyError, TypeError):
+        return JsonResponse({"error": "Invalid request"}, status=400)
     # Try to check if provide credential can be authenticated
     user = authenticate(username=username, password=password)
     data = {"userName": username}
@@ -42,12 +45,15 @@ def logout_request(request):
 # Create a `registration` view to handle sign up request
 @csrf_exempt
 def registration(request):
-    data = json.loads(request.body)
-    username = data['userName']
-    password = data['password']
-    first_name = data['firstName']
-    last_name = data['lastName']
-    email = data['email']
+    try:
+        data = json.loads(request.body)
+        username = data['userName']
+        password = data['password']
+        first_name = data['firstName']
+        last_name = data['lastName']
+        email = data['email']
+    except (ValueError, KeyError, TypeError):
+        return JsonResponse({"error": "Invalid request"}, status=400)
     username_exist = False
     try:
         # Check if user already exists
