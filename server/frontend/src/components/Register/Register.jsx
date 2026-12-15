@@ -46,6 +46,8 @@ const Register = () => {
     } else if (json.error === "Already Registered") {
       alert("The user with same username is already registered");
       window.location.href = window.location.origin;
+    } else if (json.error) {
+      alert(json.error);
     }
   };
 

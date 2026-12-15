@@ -1,6 +1,8 @@
 from django.http import JsonResponse
 from django.contrib.auth.models import User
 from django.contrib.auth import logout, login, authenticate
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 import logging
 import json
 from django.views.decorators.csrf import csrf_exempt
@@ -56,6 +58,14 @@ def registration(request):
         logger.debug("{} is new user".format(username))
 
     if not username_exist:
+        # Enforce Django's password policy before creating the user
+        try:
+            validate_password(password, user=User(
+                username=username, first_name=first_name,
+                last_name=last_name, email=email))
+        except ValidationError as err:
+            return JsonResponse(
+                {"userName": username, "error": " ".join(err.messages)})
         # Create user in auth_user table
         user = User.objects.create_user(
             username=username, first_name=first_name, last_name=last_name,
@@ -89,7 +99,9 @@ def get_dealer_reviews(request, dealer_id):
         for review_detail in reviews:
             response = analyze_review_sentiments(review_detail['review'])
             print(response)
-            review_detail['sentiment'] = response['sentiment']
+            # Fall back to neutral if the sentiment service is unavailable
+            review_detail['sentiment'] = (
+                (response or {}).get('sentiment', 'neutral'))
         return JsonResponse({"status": 200, "reviews": reviews})
     return JsonResponse({"status": 400, "message": "Bad Request"})
 

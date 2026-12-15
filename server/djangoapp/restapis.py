@@ -1,5 +1,6 @@
 import requests
 import os
+from urllib.parse import quote
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -30,7 +31,7 @@ def get_request(endpoint, **kwargs):
 
 def analyze_review_sentiments(text):
     """Ask the Flask sentiment microservice to classify a review."""
-    request_url = sentiment_analyzer_url + "analyze/" + text
+    request_url = sentiment_analyzer_url + "analyze/" + quote(text, safe="")
     try:
         response = requests.get(request_url)
         return response.json()
