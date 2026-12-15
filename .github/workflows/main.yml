@@ -1,0 +1,44 @@
+name: 'Lint Code'
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+jobs:
+  lint_python:
+    name: Lint Python files
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python linter
+        run: pip install flake8
+
+      - name: Run flake8 on the Django app
+        run: flake8 server/djangoapp server/djangoproj --exclude migrations --max-line-length 100
+
+  lint_js:
+    name: Lint JavaScript files
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install JSHint
+        run: npm install -g jshint
+
+      - name: Run JSHint on the Express service
+        run: jshint server/database/*.js
